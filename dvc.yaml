@@ -1,0 +1,51 @@
+stages:
+
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+      - src/data_ingestion.py
+    outs:
+      - data/raw/data.csv
+      - data/processed/train.csv
+      - data/processed/test.csv
+
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+      - src/data_preprocessing.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+    outs:
+      - data/processed/train_clean.csv
+      - data/processed/test_clean.csv
+
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+      - src/feature_engineering.py
+      - data/processed/train_clean.csv
+      - data/processed/test_clean.csv
+    outs:
+      - data/processed/X_train.pkl
+      - data/processed/X_test.pkl
+      - artifacts/vectorizer.pkl
+
+  model_training:
+    cmd: python src/model_training.py
+    deps:
+      - src/model_training.py
+      - data/processed/X_train.pkl
+      - data/processed/train_clean.csv
+      - artifacts/vectorizer.pkl
+    outs:
+      - artifacts/model.pkl
+
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+      - src/model_evaluation.py
+      - artifacts/model.pkl
+      - data/processed/X_test.pkl
+      - data/processed/test_clean.csv
+    metrics:
+      - artifacts/metrics.json
